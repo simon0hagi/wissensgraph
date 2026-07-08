@@ -32,6 +32,11 @@ let currentSubject = null;
 // (erzeugt von render_pages.py, liegt unter /assets/<fach>/index.json)
 let assetIndex = {};
 
+// Uebersichtsmodus: nur Themenfelder sichtbar, Klick klappt deren Konzepte auf/zu.
+// Reiner View-Zustand - wird nicht gespeichert.
+let overviewMode = true;
+const expandedThemes = new Set();
+
 // Vom aktuellen Render gesetzte Referenzen (fuer Suche, Auswahl, Fokus)
 let nodeSel = null, linkSel = null, linkLabelSel = null, zoomBehavior = null, simNodes = [];
 
@@ -50,6 +55,30 @@ function slugifyJs(label) {
 
 function radius(d) { return 6 + 26 * Math.sqrt(d.centrality ?? 0); }
 
+/* Anzeige-Label: redundanten "Themenfeld:"-Praefix weglassen (Farbe/Badge
+   zeigen die Kategorie) und lange Namen in max. 3 Zeilen umbrechen, damit
+   sie nicht einzeilig quer durch den Graphen laufen. */
+const LABEL_LINE_CHARS = 16;
+
+function labelLines(d) {
+  const text = (d.label || "").replace(/^Themenfeld:\s*/i, "").trim();
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    if (line && (line + " " + w).length > LABEL_LINE_CHARS) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = line ? line + " " + w : w;
+    }
+    if (lines.length === 3) break;
+  }
+  if (lines.length < 3 && line) lines.push(line);
+  else if (line) lines[2] = lines[2].slice(0, LABEL_LINE_CHARS - 1) + "…";
+  return lines;
+}
+
 function neighborsOf(id) {
   const out = [];
   graph.edges.forEach((e, idx) => {
@@ -60,6 +89,50 @@ function neighborsOf(id) {
 }
 
 function nodeById(id) { return graph.nodes.find(n => n.id === id); }
+
+/* Themenfeld-Struktur: welche Detail-Konzepte haengen an welchem Themenfeld? */
+function themeMembership() {
+  const themeIds = new Set(graph.nodes.filter(n => n.category === "Themenfeld").map(n => n.id));
+  const members = new Map();   // themenfeldId -> Set(detailIds)
+  const attached = new Set();  // alle Detail-Konzepte, die an einem Themenfeld haengen
+  const add = (t, m) => {
+    if (!members.has(t)) members.set(t, new Set());
+    members.get(t).add(m);
+    attached.add(m);
+  };
+  for (const e of graph.edges) {
+    const st = themeIds.has(e.source), tt = themeIds.has(e.target);
+    if (st && !tt) add(e.source, e.target);
+    else if (tt && !st) add(e.target, e.source);
+  }
+  return { themeIds, members, attached };
+}
+
+/* Aktuell sichtbare Knoten: ohne Uebersichtsmodus alle; sonst Themenfelder,
+   nicht zugeordnete Konzepte und die Mitglieder aufgeklappter Themenfelder. */
+function visibleNodeSet() {
+  const { themeIds, members, attached } = themeMembership();
+  if (!overviewMode || themeIds.size === 0) return new Set(graph.nodes.map(n => n.id));
+  const vis = new Set();
+  for (const n of graph.nodes) {
+    if (themeIds.has(n.id) || !attached.has(n.id)) vis.add(n.id);
+  }
+  for (const t of expandedThemes) {
+    for (const m of members.get(t) ?? []) vis.add(m);
+  }
+  return vis;
+}
+
+/* Klappt bei Bedarf die Themenfelder auf, zu denen ein Knoten gehoert.
+   Liefert true, wenn sich die Sichtbarkeit geaendert hat (dann neu rendern). */
+function ensureVisible(id) {
+  if (visibleNodeSet().has(id)) return false;
+  const { members } = themeMembership();
+  for (const [theme, ms] of members) {
+    if (ms.has(id)) expandedThemes.add(theme);
+  }
+  return true;
+}
 
 // ---------------------------------------------------------------------------
 // Persistenz: nach jeder Bearbeitung Zentralitaet neu berechnen und speichern
@@ -147,6 +220,7 @@ async function switchSubject(id) {
   location.hash = id;
   selectedId = null;
   positions.clear();
+  expandedThemes.clear();
   renderTabs();
   await loadGraph();
 }
@@ -284,16 +358,34 @@ function render(reselectId) {
   }
   messageEl.classList.add("hidden");
 
+  // Sichtbarkeit (Uebersichtsmodus) und ausgeblendete Mitglieder pro Themenfeld
+  const vis = visibleNodeSet();
+  const { members } = themeMembership();
+  const hiddenCount = new Map();
+  for (const [theme, ms] of members) {
+    hiddenCount.set(theme, [...ms].filter(m => !vis.has(m)).length);
+  }
+
   // Kopien fuer die Simulation; gemerkte Positionen wiederverwenden
-  const nodes = graph.nodes.map(d => ({ ...d, ...(positions.get(d.id) || {}) }));
+  const nodes = graph.nodes
+    .filter(d => vis.has(d.id))
+    .map(d => ({ ...d, ...(positions.get(d.id) || {}) }));
   const nodeMap = new Map(nodes.map(d => [d.id, d]));
+  // Umgebrochene Label vorberechnen; die breiteste Zeile geht in die Kollision
+  for (const d of nodes) {
+    d._lines = labelLines(d);
+    d._labelW = Math.max(...d._lines.map(l => l.length), 0) * 6.4; // ~11px-Font
+  }
   const links = graph.edges
     .filter(e => nodeMap.has(e.source) && nodeMap.has(e.target))
     .map(d => ({ ...d }));
   simNodes = nodes;
 
+  const filtered = nodes.length < graph.nodes.length;
   statsEl.textContent =
-    `${nodes.length} Konzepte · ${links.length} Beziehungen · Modus: ${graph.meta?.extractor ?? "?"}`;
+    `${nodes.length}${filtered ? ` von ${graph.nodes.length}` : ""} Konzepte` +
+    ` · ${links.length}${filtered ? ` von ${graph.edges.length}` : ""} Beziehungen` +
+    ` · Modus: ${graph.meta?.extractor ?? "?"}`;
 
   const width = svg.node().clientWidth;
   const height = svg.node().clientHeight;
@@ -304,15 +396,20 @@ function render(reselectId) {
     .on("zoom", (event) => container.attr("transform", event.transform));
   svg.call(zoomBehavior);
 
+  const isHub = (end) => (typeof end === "object" ? end : nodeMap.get(end))?.category === "Themenfeld";
   const simulation = d3.forceSimulation(nodes)
     .force("link", d3.forceLink(links).id(d => d.id)
-      .distance(d => 65 + 30 / (d.weight || 1)))
-    .force("charge", d3.forceManyBody().strength(-240))
+      // Naben-Kanten (Themenfeld) etwas laenger: dort haengen viele Labels
+      .distance(d => (isHub(d.source) || isHub(d.target) ? 95 : 65) + 30 / (d.weight || 1)))
+    .force("charge", d3.forceManyBody().strength(-360))
     .force("center", d3.forceCenter(width / 2, height / 2))
     // Sanfter Zug zur Mitte haelt auch unverbundene Teilgraphen im Blickfeld
     .force("x", d3.forceX(width / 2).strength(0.07))
     .force("y", d3.forceY(height / 2).strength(0.09))
-    .force("collision", d3.forceCollide().radius(d => radius(d) + 10));
+    // Kollision beruecksichtigt neben dem Kreis auch die Label-Breite
+    // (halbe Zeile, gedeckelt, damit das Layout nicht explodiert)
+    .force("collision", d3.forceCollide()
+      .radius(d => Math.max(radius(d) + 12, Math.min(62, d._labelW / 2 + 6))));
   if (positions.size) simulation.alpha(0.4);  // sanfter Neustart nach Bearbeitungen
 
   const link = container.append("g").selectAll("line")
@@ -346,10 +443,27 @@ function render(reselectId) {
     .attr("r", radius)
     .attr("fill", d => CATEGORY_COLORS(d.category || "Sonstiges"));
 
-  node.append("text")
-    .attr("dy", d => -radius(d) - 5)
+  // Zaehler im Themenfeld-Kreis: wie viele Konzepte sind eingeklappt?
+  node.filter(d => (hiddenCount.get(d.id) || 0) > 0)
+    .append("text")
+    .attr("class", "hub-count")
     .attr("text-anchor", "middle")
-    .text(d => d.label);
+    .attr("dy", 4)
+    .text(d => `+${hiddenCount.get(d.id)}`);
+
+  // Mehrzeilige Labels: Zeilen von unten nach oben ueber dem Kreis stapeln
+  node.append("text")
+    .attr("text-anchor", "middle")
+    .each(function (d) {
+      const lineHeight = 12;
+      const startY = -radius(d) - 7 - (d._lines.length - 1) * lineHeight;
+      d._lines.forEach((line, i) => {
+        d3.select(this).append("tspan")
+          .attr("x", 0)
+          .attr("y", startY + i * lineHeight)
+          .text(line);
+      });
+    });
 
   // Kantenlabels ZULETZT anhaengen -> sie liegen ueber den Knoten und werden
   // dank Halo auch dann lesbar, wenn eine kurze Kante unter einem Kreis endet
@@ -369,6 +483,14 @@ function render(reselectId) {
 
   node.on("click", (event, d) => {
     event.stopPropagation();
+    // Themenfeld im Uebersichtsmodus: Klick klappt die Mitglieder auf/zu
+    if (overviewMode && d.category === "Themenfeld" && (members.get(d.id)?.size || 0) > 0) {
+      if (expandedThemes.has(d.id)) expandedThemes.delete(d.id);
+      else expandedThemes.add(d.id);
+      selectedId = d.id;
+      render(d.id);
+      return;
+    }
     selectNode(d.id);
   });
   svg.on("click", () => clearSelection());
@@ -535,7 +657,12 @@ function selectNode(id) {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.textContent = nodeById(nb.other)?.label ?? nb.other;
-    a.addEventListener("click", () => { selectNode(nb.other); focusNode(nb.other); });
+    a.addEventListener("click", () => {
+      // Verstecktes Nachbar-Konzept? Erst sein Themenfeld aufklappen.
+      if (ensureVisible(nb.other)) render(nb.other);
+      else selectNode(nb.other);
+      focusNode(nb.other);
+    });
     const rel = document.createElement("span");
     rel.className = "rel";
     rel.textContent = ` (${nb.relation}) `;
@@ -700,11 +827,21 @@ document.getElementById("rel-type").addEventListener("keydown", (e) => {
   if (e.key === "Enter") addRelation();
 });
 
+document.getElementById("btn-overview").addEventListener("click", () => {
+  overviewMode = !overviewMode;
+  document.getElementById("btn-overview").classList.toggle("active", overviewMode);
+  if (graph) render(selectedId);
+});
+
 document.getElementById("search").addEventListener("input", (e) => {
   if (!nodeSel) return;
   const q = e.target.value.trim().toLowerCase();
   if (!q) { nodeSel.classed("dimmed", false); linkSel.classed("dimmed", false); return; }
   const matches = new Set(graph.nodes.filter(n => n.label.toLowerCase().includes(q)).map(n => n.id));
+  // Treffer in eingeklappten Themenfeldern erst sichtbar machen
+  let expanded = false;
+  for (const id of matches) if (ensureVisible(id)) expanded = true;
+  if (expanded) render(selectedId);
   nodeSel.classed("dimmed", n => !matches.has(n.id));
   linkSel.classed("dimmed", l => !matches.has(l.source.id) && !matches.has(l.target.id));
   if (matches.size === 1) selectNode([...matches][0]);

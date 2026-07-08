@@ -10,4 +10,9 @@ pdfs/
 
 # Roh-Exporte aus KI-Chats (graph_data-Dateien mit Vorlesungsinhalt)
 /energietechnik.json
+/graph_data.json
 kapitel*.json
+
+# IDE
+.idea/
+.vscode/

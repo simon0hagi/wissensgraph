@@ -81,6 +81,7 @@ unter ✏️ Bearbeiten → „Visualisierung" einfügen (oder per `--merge` imp
 |---|---|
 | Zoomen / Verschieben | Scrollen / Ziehen auf der Fläche |
 | Konzept ansehen | Knoten anklicken → Sidebar (Definition, Transferfrage, Musterlösung als Spoiler, verknüpfte Konzepte, Quellen mit Folienbildern) |
+| Übersichtsmodus | 🗂-Button oben: nur Themenfelder sichtbar (mit +N-Zähler); Klick auf ein Themenfeld klappt seine Konzepte auf/zu |
 | Kantenbeschriftung | Knoten auswählen oder Kante mit der Maus überfahren |
 | Suchen | Suchfeld oben; bei genau einem Treffer wird er ausgewählt |
 | Fach wechseln / anlegen | Tab anklicken / **＋ Fach** |

@@ -64,6 +64,16 @@ button.mini {
 button.mini:hover { color: #e65a6a; }
 .btn-row { display: flex; gap: 8px; margin-top: 16px; }
 
+#btn-overview.active { border-color: var(--accent); color: var(--accent); }
+
+/* Zaehler eingeklappter Konzepte im Themenfeld-Kreis */
+.hub-count {
+  fill: #08111c;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 /* Faecher-Tabs */
 #tabs {
   display: flex;
