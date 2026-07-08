@@ -1,0 +1,53 @@
+{
+  "source": "vorlesung_thermodynamik.pdf",
+  "concepts": [
+    {
+      "name": "Energieumwandlung und ihre Grenzen",
+      "definition": "Übergeordnetes Themenfeld der Vorlesung: Wärme lässt sich nur eingeschränkt in Arbeit umwandeln — die Hauptsätze der Thermodynamik setzen die prinzipiellen Grenzen, ideale Kreisprozesse definieren das technisch erreichbare Maximum.",
+      "category": "Themenfeld",
+      "transfer_question": "Ziehen Sie den roten Faden: Wie hängen Entropie, Zweiter Hauptsatz, Carnot-Prozess und Wirkungsgrad logisch zusammen, wenn Sie einem Ingenieur erklären müssen, warum sein Kraftwerk nie 100 % erreicht?",
+      "transfer_answer": "Der Zweite Hauptsatz (ΔS ≥ 0) verbietet, dass Wärme vollständig in Arbeit übergeht, denn dazu müsste die Entropie des Gesamtsystems sinken. Der Carnot-Prozess ist der idealisierte Grenzfall, der daraus die maximal erreichbare Ausbeute ableitet: η_C = 1 − T_kalt/T_heiß < 1. Jeder reale Wirkungsgrad liegt wegen Irreversibilitäten noch darunter — die Begrenzung ist also kein technisches, sondern ein prinzipielles Naturgesetz."
+    },
+    {
+      "name": "Entropie",
+      "definition": "Maß für die Unordnung eines Systems; sie nimmt in einem abgeschlossenen System niemals ab.",
+      "category": "Begriff",
+      "pages": [12, 14],
+      "transfer_question": "Ein aufgeräumtes Kinderzimmer wird ohne Zutun unordentlich — wo hinkt diese Alltags-Analogie zur physikalischen Entropie, und wo trägt sie?",
+      "transfer_answer": "Die Analogie trägt insofern, als beide Systeme ohne gezielte Energiezufuhr in wahrscheinlichere (ungeordnetere) Makrozustände übergehen. Sie hinkt, weil das Kinderzimmer kein abgeschlossenes System ist und die Unordnung durch Handelnde entsteht, nicht durch thermische Mikrozustände; physikalische Entropie ist zudem eine präzise definierte Zustandsgröße und nicht subjektiv."
+    },
+    {
+      "name": "Zweiter Hauptsatz",
+      "definition": "Grundprinzip der Thermodynamik: In einem abgeschlossenen System kann die Gesamtentropie mit der Zeit nur zunehmen oder gleich bleiben.",
+      "category": "Theorie",
+      "pages": [15],
+      "transfer_question": "Ein Erfinder behauptet, eine Maschine gebaut zu haben, die Umgebungswärme vollständig in Arbeit umwandelt. Wie widerlegen Sie ihn mit dem Zweiten Hauptsatz?",
+      "transfer_answer": "Eine solche Maschine wäre ein Perpetuum mobile zweiter Art. Der Zweite Hauptsatz verlangt, dass bei der Umwandlung von Wärme in Arbeit stets ein Teil der Wärme an ein kälteres Reservoir abgegeben wird, da sonst die Gesamtentropie sinken würde. Vollständige Umwandlung von Umgebungswärme in Arbeit ohne Temperaturgefälle ist damit prinzipiell ausgeschlossen, unabhängig von der technischen Umsetzung."
+    },
+    {
+      "name": "Carnot-Prozess",
+      "definition": "Idealisierter Kreisprozess aus zwei isothermen und zwei adiabatischen Zustandsänderungen, der den maximal möglichen Wirkungsgrad einer Wärmekraftmaschine definiert.",
+      "category": "Methode",
+      "pages": [21, 22],
+      "transfer_question": "Warum lohnt es sich für ein Kraftwerk, die Dampftemperatur zu erhöhen — und warum stößt das praktisch an Grenzen? Argumentieren Sie mit dem Carnot-Prozess.",
+      "transfer_answer": "Der Carnot-Wirkungsgrad η = 1 − T_kalt/T_heiß steigt mit der Temperatur des heißen Reservoirs, daher erhöht heißerer Dampf die theoretisch erreichbare Ausbeute. Praktisch begrenzen Materialfestigkeit, Korrosion und Sicherheit die Temperatur; zudem bleibt der reale Wirkungsgrad wegen Irreversibilitäten (Reibung, endliche Temperaturdifferenzen) immer unter dem Carnot-Limit."
+    },
+    {
+      "name": "Wirkungsgrad",
+      "definition": "Verhältnis von nutzbarer Arbeit zu zugeführter Wärmeenergie einer Maschine: η = W_nutz / Q_zu. Für Wärmekraftmaschinen gilt als Obergrenze der Carnot-Wirkungsgrad η_C = 1 − T_kalt/T_heiß.",
+      "category": "Formel",
+      "pages": [20],
+      "transfer_question": "Eine Wärmepumpe hat eine 'Leistungszahl' von 4 — also scheinbar 400 % Wirkungsgrad. Warum widerspricht das nicht der Definition des Wirkungsgrads?",
+      "transfer_answer": "Die Leistungszahl setzt die transportierte Wärme ins Verhältnis zur eingesetzten Arbeit, nicht die erzeugte Arbeit zur zugeführten Wärme. Die Wärmepumpe erzeugt keine Energie, sondern verschiebt vorhandene Umgebungswärme auf ein höheres Temperaturniveau. Der Energieerhaltungssatz bleibt gewahrt: Von den 4 Einheiten Heizwärme stammen 3 aus der Umgebung und nur 1 aus der eingesetzten Arbeit."
+    }
+  ],
+  "relations": [
+    { "from": "Entropie", "to": "Zweiter Hauptsatz", "type": "ist Kernaussage von", "weight": 2 },
+    { "from": "Carnot-Prozess", "to": "Wirkungsgrad", "type": "definiert Obergrenze für" },
+    { "from": "Carnot-Prozess", "to": "Zweiter Hauptsatz", "type": "folgt aus" },
+    { "from": "Zweiter Hauptsatz", "to": "Energieumwandlung und ihre Grenzen", "type": "gehört zu" },
+    { "from": "Entropie", "to": "Energieumwandlung und ihre Grenzen", "type": "gehört zu" },
+    { "from": "Carnot-Prozess", "to": "Energieumwandlung und ihre Grenzen", "type": "gehört zu" },
+    { "from": "Wirkungsgrad", "to": "Energieumwandlung und ihre Grenzen", "type": "gehört zu" }
+  ]
+}

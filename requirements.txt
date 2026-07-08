@@ -1,0 +1,5 @@
+pypdf>=5.0
+networkx>=3.0
+flask>=3.0
+anthropic>=0.50  # optional: nur für --mode llm
+pymupdf>=1.24    # optional: nur für render_pages.py — Achtung: wird als "import fitz" importiert

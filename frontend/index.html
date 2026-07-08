@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wissensgraph</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📚 Wissensgraph</h1>
+    <input id="search" type="search" placeholder="Konzept suchen …" autocomplete="off">
+    <button id="btn-add-node" title="Neues Konzept anlegen">＋ Konzept</button>
+    <span id="stats"></span>
+    <span id="save-status"></span>
+  </header>
+
+  <nav id="tabs" aria-label="Fächer"></nav>
+
+  <main>
+    <div id="graph-container">
+      <svg id="graph"></svg>
+      <div id="message" class="hidden"></div>
+      <div id="legend"></div>
+    </div>
+
+    <aside id="sidebar">
+      <div id="sidebar-empty">
+        <p>Klicke auf einen Knoten, um Definition, Quellenangabe und eine Transferfrage zu sehen.</p>
+        <p class="muted">Scrollen = Zoom · Ziehen = Verschieben · Knoten ziehen = Anordnen</p>
+      </div>
+      <div id="sidebar-content" class="hidden">
+
+        <div id="node-view">
+          <span id="node-category" class="badge"></span>
+          <h2 id="node-title"></h2>
+
+          <h3>Definition</h3>
+          <p id="node-definition"></p>
+
+          <div id="node-viz" class="hidden">
+            <h3>Visualisierung</h3>
+            <!-- KI-generiertes Markup laeuft nur im isolierten Sandbox-iframe -->
+            <iframe id="viz-frame" sandbox="allow-scripts" title="Visualisierung"></iframe>
+          </div>
+
+          <h3>💡 Transferfrage</h3>
+          <blockquote id="node-question"></blockquote>
+          <details id="answer-box" class="hidden">
+            <summary>🔒 Musterlösung anzeigen</summary>
+            <p id="node-answer"></p>
+          </details>
+          <p id="no-answer" class="muted hidden">Keine Musterlösung hinterlegt —
+            der LLM-/Chat-Modus liefert zu jeder Transferfrage eine Antwort.</p>
+
+          <div class="btn-row">
+            <button id="btn-edit">✏️ Bearbeiten</button>
+            <button id="btn-delete" class="danger">🗑 Löschen</button>
+          </div>
+
+          <h3>Verknüpfte Konzepte</h3>
+          <ul id="node-neighbors"></ul>
+
+          <details id="sources-box">
+            <summary id="sources-summary">📄 Quellen</summary>
+            <ul id="node-sources"></ul>
+          </details>
+
+          <h3>Neue Verbindung</h3>
+          <div id="add-relation">
+            <select id="rel-target"></select>
+            <input id="rel-type" type="text" placeholder="Beziehung, z. B. basiert auf">
+            <button id="btn-rel-add">＋ Verbindung hinzufügen</button>
+          </div>
+        </div>
+
+        <div id="node-edit" class="hidden">
+          <h2>Konzept bearbeiten</h2>
+          <label>Name
+            <input id="edit-label" type="text" maxlength="80">
+          </label>
+          <label>Kategorie
+            <select id="edit-category"></select>
+          </label>
+          <label>Definition
+            <textarea id="edit-definition" rows="4"></textarea>
+          </label>
+          <label>Quellen <span class="muted-inline">(Format: datei.pdf:12, datei.pdf:14)</span>
+            <input id="edit-sources" type="text">
+          </label>
+          <label>Transferfrage
+            <textarea id="edit-question" rows="3"></textarea>
+          </label>
+          <label>Musterlösung
+            <textarea id="edit-answer" rows="4"></textarea>
+          </label>
+          <label>Visualisierung (SVG/HTML) <span class="muted-inline">(Promptvorlage: prompt_vorlage.md)</span>
+            <textarea id="edit-viz" rows="4" spellcheck="false"></textarea>
+          </label>
+          <div class="btn-row">
+            <button id="btn-save">💾 Speichern</button>
+            <button id="btn-cancel">Abbrechen</button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <div id="lightbox" class="hidden" title="Klicken zum Schließen">
+    <img id="lightbox-img" alt="Folienansicht">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Nutzdaten: Faecher aendern sich bei jeder GUI-Bearbeitung (Autosave)
+# und Vorlesungs-PDFs sind gross/urheberrechtlich geschuetzt.
+# Bewusst versionieren: Zeile entfernen oder `git add -f data/<fach>.json`
+data/
+pdfs/
+
+# Roh-Exporte aus KI-Chats (graph_data-Dateien mit Vorlesungsinhalt)
+/energietechnik.json
+kapitel*.json
